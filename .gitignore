@@ -1,0 +1,15 @@
+# Von herdr-app erzeugte Typdefinitionen und Editor-Konfiguration
+gpui-kit.d.ts
+jsconfig.json
+
+# Fehler- und Sicherungsdateien
+*.error
+*.bak-*
+*.bak2-*
+*.old-*
+
+# macOS
+.DS_Store
+
+# Node
+node_modules/
