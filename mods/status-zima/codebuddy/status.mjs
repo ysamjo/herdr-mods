@@ -8,7 +8,7 @@
  *   node status.mjs doctor       JSON: what is installed and what is missing
  *   node status.mjs path         JSON: the exact paths used
  *
- * The mod folder itself is linked by the repo's install.sh (or copied by hand).
+ * The mod folder itself is linked by the repo's install.sh (or by hand).
  * This script only touches `~/.codebuddy/settings.json` and
  * `~/.config/herdr-app/programs.json`, and never rewrites an event's other
  * hooks.
@@ -29,7 +29,7 @@ const VERSION = "1.0.0";
 const PROGRAM_KEY = "codebuddy";
 const PROGRAM = {
   name: "CodeBuddy",
-  icon: "mods/codebuddy-status/codebuddy.svg",
+  icon: "mods/status-zima/codebuddy/codebuddy.svg",
   tint: true,
   run: ["codebuddy"],
 };

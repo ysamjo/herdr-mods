@@ -7,6 +7,20 @@ HERDR_APP_HOME="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_ROOT="$HERDR_APP_HOME/.backups/$STAMP"
 
+# Mods, die in die konsolidierten Mods aufgegangen sind.
+SUPERSEDED=(
+  agents-zima
+  agent-usage
+  chrome-zima
+  codebuddy-status
+  freebuff-status
+  handoff
+  new-menu-zima
+  project-picker
+  spaces-zima
+  worktree-zima
+)
+
 usage() {
   cat <<'EOF'
 Benutzung: ./install.sh [MOD ...]
@@ -76,6 +90,19 @@ for name in "${mod_names[@]}"; do
   link_path "$REPO_DIR/mods/$name" "$HERDR_APP_HOME/mods/$name" "mods/$name"
 done
 
+# Alte Mod-Ordner aus der Zeit vor der Konsolidierung aufräumen.
+if [[ "$#" -eq 0 ]]; then
+  for old in "${SUPERSEDED[@]}"; do
+    dest="$HERDR_APP_HOME/mods/$old"
+    if [[ -L "$dest" ]]; then
+      rm -f "$dest"
+      echo "entfernt (aufgegangen): $dest"
+    elif [[ -e "$dest" ]]; then
+      backup_if_real "$dest" "mods/$old"
+    fi
+  done
+fi
+
 # Verlinkte Mods einmal laden und Fehler melden.
 HERDR_APP_BIN=""
 if command -v herdr-app >/dev/null 2>&1; then
@@ -104,3 +131,8 @@ if [[ -n "$HERDR_APP_BIN" ]]; then
 else
   echo "herdr-app nicht gefunden - Pruefung uebersprungen (PATH, ~/.local/bin/herdr-app, /Applications/Herdr.app)."
 fi
+
+echo ""
+echo "Status-Brücken nach dem Umstellen einmal neu einrichten:"
+echo "  node \"$HERDR_APP_HOME/mods/status-zima/codebuddy/status.mjs\" install"
+echo "  node \"$HERDR_APP_HOME/mods/status-zima/freebuff/status.mjs\" install"

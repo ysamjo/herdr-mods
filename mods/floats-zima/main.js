@@ -21,7 +21,7 @@ function record(key) {
 }
 
 // The floats block spans the work area, so its width is the window minus the
-// sidebars. agent-usage and chrome-zima read it (shared "work.width") to tell
+// sidebars. sidebar-zima reads it (shared "work.width") to tell
 // a small window from a wide one; the panel alone can't tell.
 let lastWorkW = null;
 function reportWorkWidth(w) {

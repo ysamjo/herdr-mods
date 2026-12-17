@@ -3,22 +3,38 @@
 Sammlung eigener Mods für die Herdr-App. Kein Build, kein Paketmanager: je Mod ein
 Ordner unter `mods/<name>/` mit `mod.json` und JavaScript-Dateien.
 
+## Aufbau
+
+- `sidebar-zima` — ein Mod für drei Layout-Teile (`props.part`: `chrome`, `spaces`,
+  `usage`). Die Teile liegen in `chrome.js`, `spaces.js` und `usage.js`;
+  `main.js` wählt den Teil über `cx.new(...)`.
+- `status-zima` — Status-Brücken für CodeBuddy (`codebuddy/`) und Freebuff
+  (`freebuff/`). `main.js` ist nur ein leerer Platzhalter für Herdr.
+- `zima-menu` — ein Mod für `menu.js`, `picker.js`, `worktree.js`, `handoff.js`
+  und `controller.js`; `main.js` wählt die Ansicht über `props.view`.
+- `tabs-zima` — nur die Befehle `split` und `open-usage` über `nextCommand()`.
+- `floats-zima`, `auto-adopt`, `hcfind` — eigenständige Mods.
+
 ## Regeln
 
-- Ein Mod pro Ordner; Namen nicht umbenennen, ohne `layouts/` und `keys.json` in
-  `herdr-zima` sowie `programs.json` anzupassen.
+- Ein Mod pro Ordner; Namen nicht umbenennen, ohne `layouts/zima.json`,
+  `keys.json` und `programs.json` in `herdr-zima` bzw. der laufenden Konfiguration
+  anzupassen. Die Umstellung steht in `README.md`.
 - `gpui-kit.d.ts`, `jsconfig.json` und Sicherungsdateien (`*.bak-*`) nicht
   committen.
 - Mods nur über `./install.sh` verlinken, nicht nach `~/.config/herdr-app` kopieren.
-- `freebuff-status` stammt aus
+- Status-Skripte nach einer Umstellung mit `node .../status.mjs install` neu
+  einrichten; sie schreiben Wrapper, Hooks und Programm-Icons.
+- `freebuff` in `status-zima` stammt aus
   [essence-s/herdr-status-plugins](https://github.com/essence-s/herdr-status-plugins)
-  (MIT). Lizenz in `mods/freebuff-status/LICENSE` erhalten.
+  (MIT). Lizenz in `mods/status-zima/LICENSE` erhalten.
 - Änderungen auf Deutsch beschreiben, wenn der Rest der Datei deutsch ist.
 
 ## Prüfungen
 
 ```bash
 bash -n install.sh
+node --input-type=module --check < mods/<name>/main.js
 HERDR_APP_HOME=/tmp/herdr-mods-test ./install.sh
 herdr-app check ~/.config/herdr-app/mods/<name>   # falls herdr-app installiert ist
 ```

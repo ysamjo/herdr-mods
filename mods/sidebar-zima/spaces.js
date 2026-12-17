@@ -274,7 +274,7 @@ export default class Spaces extends View {
 
   menu(w) {
     // A popup is as tall as its items; height is only the most.
-    openOverlay({ mod: "zima-menu", kind: "popup", width: 268, height: 520, props: { tab: "space", target: { id: w.id } } });
+    openOverlay({ mod: "zima-menu", kind: "popup", width: 268, height: 520, props: { view: "menu", tab: "space", target: { id: w.id } } });
   }
 
   orderingDue(now) {
@@ -370,14 +370,14 @@ export default class Spaces extends View {
           .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).size(20).flex_none().flex().items_center().justify_center().rounded(4).tooltip(`New space on ${m ?? "this computer"}`).hover(s => s.bg(t.hover).text_color(t.foreground))
             .on_click((_e, cx) => {
               cx.stop_propagation();
-              openOverlay({ mod: "project-picker", kind: "dialog", width: 580, height: 500, props: { machine: m } });
+              openOverlay({ mod: "zima-menu", kind: "dialog", width: 580, height: 500, props: { view: "picker", machine: m } });
             }).child(svg("mods/workspace-chrome/plus.svg").size(14))))
           .child(div().size(6).rounded(3).flex_none().bg(connected ? t.ansi2 : t.dim))
           .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none()));
       const empty = h_flex().id(`machine-new-${m ?? "local"}`).h(28).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().rounded(7)
         .text_size(12).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
         .on_click(() => {
-          openOverlay({ mod: "project-picker", kind: "dialog", width: 580, height: 500, props: { machine: m } });
+          openOverlay({ mod: "zima-menu", kind: "dialog", width: 580, height: 500, props: { view: "picker", machine: m } });
         })
         .when(collapsed, el => el.w(RAIL_CELL).rounded(6).justify_center().tooltip(`New space on ${m ?? "this computer"}`)
           .child(h_flex().size(18).rounded(5).bg(t.hover).items_center().justify_center()
@@ -500,7 +500,7 @@ export default class Spaces extends View {
       .on_click(() => run("pane.focus", { pane: a.pane }))
       .on_mouse_down("right", (_e, cx) => {
         cx.stop_propagation();
-        openOverlay({ mod: "zima-menu", kind: "popup", width: 268, height: 520, props: { tab: "pane", target: { pane: a.pane ?? null, terminal: a.address, space: a.space ?? null } } });
+        openOverlay({ mod: "zima-menu", kind: "popup", width: 268, height: 520, props: { view: "menu", tab: "pane", target: { pane: a.pane ?? null, terminal: a.address, space: a.space ?? null } } });
       })
       .child(glyph(a))
       .child(div().flex_1().min_w(0).truncate().text_color(a.focused ? t.foreground : t.muted).child(head(a)))
@@ -556,7 +556,7 @@ export default class Spaces extends View {
         .child(div().id("space-new").size(26).flex_none().flex().items_center().justify_center().rounded(6).tooltip("New space").hover(s => s.bg(t.hover).text_color(t.foreground))
           .on_click(() => {
             const activeSpace = spaces().find(s => s.active);
-            openOverlay({ mod: "project-picker", kind: "dialog", width: 580, height: 500, props: { machine: activeSpace?.machine ?? null } });
+            openOverlay({ mod: "zima-menu", kind: "dialog", width: 580, height: 500, props: { view: "picker", machine: activeSpace?.machine ?? null } });
           }).child(svg("mods/workspace-chrome/plus.svg").size(15))))
       .child(this.fadedList(t, v_flex().id("spaces-list").flex_1().min_h(0).px(collapsed ? 0 : 8).pb(LIST_BOTTOM_PAD).overflow_y_scrollbar().mode("always")
         .on_mouse_up("left", (_e, cx) => { this.pressed = null; cx.notify(); })

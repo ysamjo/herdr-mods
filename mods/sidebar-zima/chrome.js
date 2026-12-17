@@ -187,7 +187,7 @@ export default class Chrome extends View {
       run("layout.resize", { id: "sidebar", px: shared("sidebar.width") ?? 268 });
   }
 
-  // Small window (agent-usage reports it via shared "window.narrow"): fold the
+  // Small window (the usage part reports it via shared "window.narrow"): fold the
   // left sidebar to its rail. Hovering any part of it opens it again at the
   // remembered width; leaving folds it back to that same width only.
   watchNarrow() {

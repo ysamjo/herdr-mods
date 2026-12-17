@@ -315,7 +315,7 @@ export default class Usage extends View {
     return v_flex().id(`cf-${account.accountId}`).px(14).pt(6).pb(10)
       .when(index > 0, (el) => el.border_t(1).border_color(t.border))
       .child(h_flex().h(34).gap(9).items_center()
-        .child(svg("mods/agent-usage/cloudflare.svg").size(16).flex_none().text_color(t.foreground))
+        .child(svg("mods/sidebar-zima/cloudflare.svg").size(16).flex_none().text_color(t.foreground))
         .child(div().font_semibold().child(account.name))
         .when(worst >= 90, (el) => el.child(div().text_size(11.5).text_color(t.ansi1).child("⚠ fast leer")))
         .child(div().flex_1())
@@ -459,7 +459,7 @@ export default class Usage extends View {
   }
 
   // A small window folds the whole right column to a rail and tells the
-  // other mods the window is narrow (so chrome-zima folds the left sidebar
+  // other mods the window is narrow (so the chrome part folds the left sidebar
   // too). The rail simply lists every percent value; there is no hover -
   // widen the window to get the full panel back. Small is decided by the
   // work-area width (floats-zima's shared "work.width"); the panel's own
@@ -522,7 +522,7 @@ export default class Usage extends View {
         }
       }
       groups.push({
-        icon: svg("mods/agent-usage/cloudflare.svg").size(13).flex_none().text_color(t.muted),
+        icon: svg("mods/sidebar-zima/cloudflare.svg").size(13).flex_none().text_color(t.muted),
         rows,
       });
     }

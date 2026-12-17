@@ -8,7 +8,7 @@
  *   node status.mjs doctor       JSON: what is installed and what is missing
  *   node status.mjs path         JSON: the exact paths used
  *
- * The mod folder itself is copied by the repo's install.sh (or by hand). This
+ * The mod folder itself is linked by the repo's install.sh (or by hand). This
  * script only touches `~/.local/bin/freebuff` and `~/.config/herdr-app/programs.json`.
  */
 
@@ -29,7 +29,7 @@ const VERSION = "1.0.0";
 const MARKER = "# freebuff-status wrapper";
 const PROGRAM = {
   name: "Freebuff",
-  icon: "mods/freebuff-status/robot.svg",
+  icon: "mods/status-zima/freebuff/robot.svg",
   tint: true,
   run: ["freebuff"],
 };
@@ -39,9 +39,10 @@ const configDir =
   process.env.HERDR_CONFIG_DIR ||
   join(process.env.XDG_CONFIG_HOME || join(home, ".config"), "herdr-app");
 const modsDir = join(configDir, "mods");
-const modDir = join(modsDir, "freebuff-status");
-const watcherPath = join(modDir, "freebuff-watcher.mjs");
-const statusPath = join(modDir, "status.mjs");
+const modDir = join(modsDir, "status-zima");
+const bridgeDir = join(modDir, "freebuff");
+const watcherPath = join(bridgeDir, "freebuff-watcher.mjs");
+const statusPath = join(bridgeDir, "status.mjs");
 const wrapperPath = process.env.FREEBUFF_WRAPPER || join(home, ".local", "bin", "freebuff");
 const programsPath = join(configDir, "programs.json");
 const legacyWatcherPath = join(configDir, "freebuff-watcher.js");
@@ -261,7 +262,7 @@ function uninstall() {
   }
 
   console.log("");
-  console.log(`The mod folder is still there. Remove it with: rm -rf ${shellQuote(modDir)}`);
+  console.log(`The mod folder is still there. Remove the freebuff part with: rm -rf ${shellQuote(bridgeDir)}`);
 }
 
 function doctor() {
