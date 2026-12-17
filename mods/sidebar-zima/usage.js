@@ -4,8 +4,8 @@
 // zima-orca. Below a divider: Cloudflare free-plan usage per account.
 // Last: Freebuff (nur Tagespool in Stunden als X/Y) aus
 // scripts/freebuff-usage, Freepi (free-pi-cli: Credits heute, Bonus,
-// Premium) aus scripts/freepi-usage und OpenCode (Go-Fenster oder Free-Model-
-// Anfragen heute) aus scripts/opencode-usage auf zima-orca.
+// Premium) aus scripts/freepi-usage und OpenCode (Free-Model-Anfragen heute)
+// aus scripts/opencode-usage auf zima-orca.
 // One 22px row per window/metric — tag, a 6px colour bar, percent and a
 // right-hand detail (relative reset for AGY, raw value/cap for Cloudflare).
 // Each Cloudflare account header shows when the daily caps reset (next 00:00
@@ -65,8 +65,6 @@ const CF_REFRESH = 10 * 60 * 1000;
 const FB_REFRESH = 5 * 60 * 1000;
 const FP_REFRESH = 5 * 60 * 1000;
 const OC_REFRESH = 5 * 60 * 1000;
-const OC_TAG = { rolling: "OC 5H", weekly: "OC WO", monthly: "OC MO", free: "OC TAG" };
-const OC_RAIL_TAG = { rolling: "5H", weekly: "WO", monthly: "MO", free: "TAG" };
 
 // --- AGY -------------------------------------------------------------------
 
@@ -413,33 +411,28 @@ export default class Usage extends View {
         .child(account.error || "Keine Daten (Freepi-API leer).")));
   }
 
-  // OpenCode: Go-Fenster wie AGY (Rest in Prozent) oder Free-Modelle heute.
-  ocWindowRow(t, w, now) {
-    const left = typeof w.leftPercent === "number" ? w.leftPercent : 0;
-    const band = t[bandOfLeft(left)];
-    return h_flex().h(22).gap(8).items_center()
-      .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted)
-        .child(OC_TAG[w.id] ?? `OC ${String(w.id ?? "").toUpperCase()}`))
-      .child(bar(t, band, left))
-      .child(div().w(56).flex_none().text_right().text_size(12).text_color(band).child(`${Math.round(left)}% left`))
-      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(resetIn(w.resetAt, now)));
-  }
-
+  // OpenCode Free-Modelle: Anfragen und Tokens heute (UTC).
   ocFreeRow(t, w, now) {
-    if (typeof w.leftPercent === "number") return this.ocWindowRow(t, w, now);
-    const requests = num(w.requests ?? w.used);
+    if (typeof w.leftPercent === "number") {
+      const left = w.leftPercent;
+      const band = t[bandOfLeft(left)];
+      return h_flex().h(22).gap(8).items_center()
+        .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted).child("OC TAG"))
+        .child(bar(t, band, left))
+        .child(div().w(56).flex_none().text_right().text_size(12).text_color(band).child(`${Math.round(left)}% left`))
+        .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(resetIn(w.resetAt, now)));
+    }
+    const requests = num(w.requests);
     const tokens = short(num(w.tokens));
-    const count = typeof w.limit === "number" && w.limit > 0 ? `${requests}/${w.limit}` : `${requests}`;
     return h_flex().h(22).gap(8).items_center()
       .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted).child("OC TAG"))
       .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim)
-        .child(`Free: ${count} Anfragen · ${tokens} Tok`))
+        .child(`Free: ${requests} Anfragen · ${tokens} Tok`))
       .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(resetIn(w.resetAt, now)));
   }
 
   ocAccount(t, account, index, now) {
     const wins = account.windows ?? [];
-    const limited = wins.some((w) => w.limited);
     return v_flex().id(`oc-${index}`).px(14).pt(6).pb(10)
       .when(index > 0, (el) => el.border_t(1).border_color(t.border))
       .child(h_flex().h(34).gap(9).items_center()
@@ -447,11 +440,8 @@ export default class Usage extends View {
         .child(div().font_semibold().child(account.name ?? "OpenCode"))
         .when(Boolean(account.plan), (el) => el.child(div().px(5).py(1).rounded(4).border_1().border_color(t.border)
           .text_size(10).text_color(t.muted).child(account.plan)))
-        .when(limited, (el) => el.child(div().text_size(11.5).text_color(t.ansi1).child("⚠ limit")))
-        .child(div().flex_1())
-        .child(div().text_size(11).text_color(t.dim).max_w(180).truncate().child(account.email ?? "")))
-      .children(wins.filter((w) => w.id !== "free").map((w) => this.ocWindowRow(t, w, now)))
-      .children(wins.filter((w) => w.id === "free").map((w) => this.ocFreeRow(t, w, now)))
+        .child(div().flex_1()))
+      .children(wins.map((w) => this.ocFreeRow(t, w, now)))
       .when(wins.length === 0, (el) => el.child(div().py(3).text_size(12).text_color(t.dim)
         .child(account.error || "Keine Daten (OpenCode leer).")));
   }
@@ -506,7 +496,7 @@ export default class Usage extends View {
         .child(`OpenCode: ${this.ocError}`)))
       .when(ocCount === 0, (el) => el.child(this.emptyState(t,
         this.ocError ? "Keine OpenCode-Daten" : "Noch keine OpenCode-Daten",
-        "Die OpenCode-Werte kommen aus opencode.db bzw. der Go-API auf zima-orca und brauchen einen Moment.")))
+        "Die OpenCode-Werte kommen aus opencode.db auf zima-orca und brauchen einen Moment.")))
       .when(!allEmpty && ocCount > 0, (el) => el.child(div().border_t(1).border_color(t.border)))
       .children(this.ocAccounts.map((a, i) => this.ocAccount(t, a, i, now)));
   }
@@ -631,11 +621,10 @@ export default class Usage extends View {
     for (const a of this.ocAccounts) {
       const rows = [];
       for (const w of a.windows ?? []) {
-        const tag = OC_RAIL_TAG[w.id] ?? "OC";
-        if (w.id === "free" && typeof w.leftPercent !== "number") {
-          rows.push(this.railEntry(t, tag, `${num(w.requests ?? w.used)}`, t.muted));
-        } else if (typeof w.leftPercent === "number") {
-          rows.push(this.railEntry(t, tag, `${Math.round(w.leftPercent)}%`, t[bandOfLeft(w.leftPercent)]));
+        if (typeof w.leftPercent === "number") {
+          rows.push(this.railEntry(t, "TAG", `${Math.round(w.leftPercent)}%`, t[bandOfLeft(w.leftPercent)]));
+        } else {
+          rows.push(this.railEntry(t, "TAG", `${num(w.requests)}`, t.muted));
         }
       }
       if (rows.length) {
