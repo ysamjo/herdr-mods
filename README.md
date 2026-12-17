@@ -15,7 +15,6 @@ mods/
   status-zima/        Status-Brücken CodeBuddy + Freebuff
   zima-menu/          Kontextmenü, Projekt-Picker, Worktree- und Handoff-Dialog
   tabs-zima/          Befehle split und open-usage für das Layout
-  floats-zima/        Schwebende Tool-Fenster
   auto-adopt/         Holt fremde Terminals ins Fenster
   hcfind/             Suche über alle Terminals
 install.sh            verlinkt Mods nach $HERDR_APP_HOME/mods
@@ -33,15 +32,16 @@ versioniert.
 | `status-zima` | Status-Brücken für CodeBuddy (`codebuddy/`) und Freebuff (`freebuff/`) per OSC 7501. Die Hooks und Watcher liegen in Unterordnern. |
 | `zima-menu` | Ein Mod für vier Dialoge: Kontextmenü (`view: "menu"`, Standard), Projekt-Picker (`view: "picker"`), Worktree-Dialog (`view: "worktree"`) und Handoff-Dialog (`view: "handoff"`). Dazu `view: "controller"` als 0-px-Layout-Block für Tastenkürzel. |
 | `tabs-zima` | Schmale Brücke für `tabs-zima.split` (`cmd-t`) und `tabs-zima.open-usage` (`cmd-shift-u`); die Tab-Leiste selbst ist im Layout ausgeblendet. |
-| `floats-zima` | Schwebende Tool-Fenster: Lazygit, htop und eine Scratch-Shell im aktuellen Ordner. |
-| `auto-adopt` | Holt Terminals, die nicht Herdr gestartet hat, ins Fenster und legt sie passend zum Arbeitsordner in Spaces/Tabs ab. |
+| `auto-adopt` | Holt Terminals, die nicht Herdr gestartet hat, ins Fenster und legt sie passend zum Arbeitsordner in Spaces/Tabs ab. Meldet außerdem die Arbeitsbreite als shared `work.width` für die schmale Sidebar. |
 | `hcfind` | Suche über alle Terminals (live und beendet) in Bildschirm und Scrollback (`mod.open:hcfind`, `cmd-f`). |
 
 Entfallen sind `agents-zima` (ungenutzt), `new-menu-zima` (nur über die ausgeblendete
-Tab-Leiste erreichbar) sowie die bisherigen Einzelmods `chrome-zima`, `spaces-zima`,
-`agent-usage`, `codebuddy-status`, `freebuff-status`, `project-picker`,
-`worktree-zima` und `handoff`. `tabs-zima` enthält nur noch die zwei genutzten
-Befehle, nicht mehr die ausgeblendete Tab-Leiste.
+Tab-Leiste erreichbar), `floats-zima` (nicht mehr gebraucht) sowie die bisherigen
+Einzelmods `chrome-zima`, `spaces-zima`, `agent-usage`, `codebuddy-status`,
+`freebuff-status`, `project-picker`, `worktree-zima` und `handoff`. `tabs-zima`
+enthält nur noch die zwei genutzten Befehle, nicht mehr die ausgeblendete
+Tab-Leiste. Die frühere Breitenmeldung von `floats-zima` übernimmt jetzt
+`auto-adopt`.
 
 ## Installation
 
@@ -84,12 +84,14 @@ laufenden `~/.config/herdr-app`):
 }
 ```
 
-- `tabs`, `floats`, `auto-adopt` und `"terminal_menu": "zima-menu"` bleiben.
+- Den Block `floats` entfernen.
+- `tabs`, `auto-adopt` und `"terminal_menu": "zima-menu"` bleiben.
 
 **Tasten (`keys.json`):**
 
 - `"cmd-o": "zima-menu.picker"` (statt `mod.open:project-picker`)
-- `tabs-zima.split`, `tabs-zima.open-usage`, `floats-zima.*` und `mod.open:hcfind`
+- `cmd-g`, `cmd-shift-j` und `cmd-shift-m` (`floats-zima.*`) entfernen.
+- `tabs-zima.split`, `tabs-zima.open-usage` und `mod.open:hcfind`
   bleiben unverändert.
 
 **Programme (`programs.json`):**
@@ -111,8 +113,8 @@ neuen Watcher-Pfad.
 ## Abhängigkeiten und Hinweise
 
 - **Herdr:** Die Views brauchen die Herdr-App mit GPUI-Kit. Viele Mods rufen
-  zusätzlich die CLI `hc` auf (`hcfind`, `floats-zima`, `sidebar-zima`,
-  `auto-adopt`, `zima-menu`).
+  zusätzlich die CLI `hc` auf (`hcfind`, `sidebar-zima`, `auto-adopt`,
+  `zima-menu`).
 - **Usage-Skripte:** `sidebar-zima` erwartet die Skripte aus
   `herdr-zima/scripts/` unter `/config/.local/bin/`
   (`agy-usage`, `cf-usage`, `freebuff-usage`, `freepi-usage`). Die

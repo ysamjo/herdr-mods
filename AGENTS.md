@@ -13,7 +13,8 @@ Ordner unter `mods/<name>/` mit `mod.json` und JavaScript-Dateien.
 - `zima-menu` — ein Mod für `menu.js`, `picker.js`, `worktree.js`, `handoff.js`
   und `controller.js`; `main.js` wählt die Ansicht über `props.view`.
 - `tabs-zima` — nur die Befehle `split` und `open-usage` über `nextCommand()`.
-- `floats-zima`, `auto-adopt`, `hcfind` — eigenständige Mods.
+- `auto-adopt` — adoptiert fremde Terminals und meldet `work.width`.
+- `hcfind` — Suche über alle Terminals.
 
 ## Regeln
 

@@ -44,7 +44,7 @@ function find(node, id) {
 
 // Below this width the window squeezes the panel column: fold it to a rail
 // that just lists every percent value (no hover-expand). The work-area
-// width (reported by floats-zima as shared "work.width") decides whether
+// width (reported by auto-adopt as shared "work.width") decides whether
 // the window is small: the panel alone can stay above its old 340px limit
 // while the window is already small, and a folded panel is only RAIL_PX
 // wide, so its own width says nothing once folded.
@@ -199,7 +199,7 @@ export default class Usage extends View {
     cx.timer.every(CF_REFRESH, (cx) => this.refreshCf(cx));
     cx.timer.every(FB_REFRESH, (cx) => this.refreshFb(cx));
     cx.timer.every(FP_REFRESH, (cx) => this.refreshFp(cx));
-    // Re-check the work-area width: floats-zima may report it after this
+    // Re-check the work-area width: auto-adopt may report it after this
     // view's first size change (small window at app start).
     cx.timer.every(1000, () => { if (this.lastW != null) this.measure(this.lastW); });
   }
@@ -462,7 +462,7 @@ export default class Usage extends View {
   // other mods the window is narrow (so the chrome part folds the left sidebar
   // too). The rail simply lists every percent value; there is no hover -
   // widen the window to get the full panel back. Small is decided by the
-  // work-area width (floats-zima's shared "work.width"); the panel's own
+  // work-area width (auto-adopt's shared "work.width"); the panel's own
   // width is only a fallback before that arrives, because a folded panel
   // is RAIL_PX wide and would look "small" forever.
   measure(w) {

@@ -13,6 +13,7 @@ SUPERSEDED=(
   agent-usage
   chrome-zima
   codebuddy-status
+  floats-zima
   freebuff-status
   handoff
   new-menu-zima

@@ -7,9 +7,12 @@
 // Ordner zu seinem cwd passt (sonst der erste Space des Rechners, sonst ein
 // neuer Space). Unteragenten (parent gesetzt) bleiben außen vor: sie gehören
 // zu ihrem Eltern-Agenten und sollen die Liste nicht fluten.
+//
+// Der 0-px-Block sitzt in der Arbeitsfläche und meldet zusätzlich deren Breite
+// als shared "work.width"; sidebar-zima nutzt das für die schmale Sidebar.
 
 import { View, div } from "gpui-kit";
-import { spaces, terminals, hc, run, checking, notify } from "herdr";
+import { spaces, terminals, hc, checking, setShared } from "herdr";
 
 const SCAN_MS = 4000;
 const SPACE_LABEL = "herdr.space";
@@ -20,6 +23,14 @@ const TAB_LABEL = "herdr.tab";
 // Herdr die Änderung noch nicht übernommen hat.
 const handled = new Set();
 const pending = new Set();
+
+let lastWorkW = null;
+function reportWorkWidth(w) {
+  if (typeof w !== "number") return;
+  if (lastWorkW !== null && Math.abs(w - lastWorkW) <= 4) return;
+  lastWorkW = w;
+  setShared("work.width", Math.round(w));
+}
 
 function machineOf(address) {
   const i = address.indexOf("/");
@@ -35,10 +46,6 @@ function newTabId() {
   let s = "tb";
   for (let i = 0; i < 32; i++) s += "0123456789abcdef"[Math.floor(Math.random() * 16)];
   return s;
-}
-
-function base(path) {
-  return (path ?? "").replace(/\/+$/, "").split("/").pop() || "";
 }
 
 // Der Space, in den ein Terminal gehört: gleicher Rechner, Ordner ist ein
@@ -98,6 +105,9 @@ export default class AutoAdopt extends View {
   }
 
   render(_cx) {
-    return div().id("auto-adopt");
+    return div()
+      .id("auto-adopt")
+      .size_full()
+      .on_size_change((size) => reportWorkWidth(size.width));
   }
 }
