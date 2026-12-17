@@ -3,8 +3,9 @@
 // the account rows. Top: Antigravity (AGY) quota for both AGY accounts on
 // zima-orca. Below a divider: Cloudflare free-plan usage per account.
 // Last: Freebuff (nur Tagespool in Stunden als X/Y) aus
-// scripts/freebuff-usage und Freepi (free-pi-cli: Credits heute, Bonus,
-// Premium) aus scripts/freepi-usage auf zima-orca.
+// scripts/freebuff-usage, Freepi (free-pi-cli: Credits heute, Bonus,
+// Premium) aus scripts/freepi-usage und OpenCode (Go-Fenster oder Free-Model-
+// Anfragen heute) aus scripts/opencode-usage auf zima-orca.
 // One 22px row per window/metric — tag, a 6px colour bar, percent and a
 // right-hand detail (relative reset for AGY, raw value/cap for Cloudflare).
 // Each Cloudflare account header shows when the daily caps reset (next 00:00
@@ -25,9 +26,10 @@
 //
 // Colour bands follow what is left: AGY green while at least half remains,
 // yellow below that, red when almost out; Cloudflare is the mirror (percent
-// used). Freebuff und Freepi folgen dem gleichen Massstab wie AGY (Rest in
-// Prozent). Data refreshes every 5 minutes (AGY, Freebuff, Freepi) and 10
-// minutes (Cloudflare) and on demand.
+// used). Freebuff, Freepi und OpenCode folgen dem gleichen Massstab wie AGY
+// (Rest in Prozent; OpenCode Free zeigt Anfragen ohne Prozent, weil das
+// Tageslimit nicht veroeffentlicht ist). Data refreshes every 5 minutes (AGY,
+// Freebuff, Freepi, OpenCode) and 10 minutes (Cloudflare) and on demand.
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
@@ -57,10 +59,14 @@ const AGY = "/config/.local/bin/agy-usage";
 const CF = "/config/.local/bin/cf-usage";
 const FB = "/config/.local/bin/freebuff-usage";
 const FP = "/config/.local/bin/freepi-usage";
+const OC = "/config/.local/bin/opencode-usage";
 const AGY_REFRESH = 5 * 60 * 1000;
 const CF_REFRESH = 10 * 60 * 1000;
 const FB_REFRESH = 5 * 60 * 1000;
 const FP_REFRESH = 5 * 60 * 1000;
+const OC_REFRESH = 5 * 60 * 1000;
+const OC_TAG = { rolling: "OC 5H", weekly: "OC WO", monthly: "OC MO", free: "OC TAG" };
+const OC_RAIL_TAG = { rolling: "5H", weekly: "WO", monthly: "MO", free: "TAG" };
 
 // --- AGY -------------------------------------------------------------------
 
@@ -175,18 +181,22 @@ export default class Usage extends View {
     this.cfAccounts = [];
     this.fbAccounts = [];
     this.fpAccounts = [];
+    this.ocAccounts = [];
     this.agyError = null;
     this.cfError = null;
     this.fbError = null;
     this.fpError = null;
+    this.ocError = null;
     this.agyBusy = false;
     this.cfBusy = false;
     this.fbBusy = false;
     this.fpBusy = false;
+    this.ocBusy = false;
     this.agyUpdatedAt = null;
     this.cfUpdatedAt = null;
     this.fbUpdatedAt = null;
     this.fpUpdatedAt = null;
+    this.ocUpdatedAt = null;
     this.autoCollapsed = false;
     this.lastFullW = null;
     this.lastW = null;
@@ -195,10 +205,12 @@ export default class Usage extends View {
     this.refreshCf(cx);
     this.refreshFb(cx);
     this.refreshFp(cx);
+    this.refreshOc(cx);
     cx.timer.every(AGY_REFRESH, (cx) => this.refreshAgy(cx));
     cx.timer.every(CF_REFRESH, (cx) => this.refreshCf(cx));
     cx.timer.every(FB_REFRESH, (cx) => this.refreshFb(cx));
     cx.timer.every(FP_REFRESH, (cx) => this.refreshFp(cx));
+    cx.timer.every(OC_REFRESH, (cx) => this.refreshOc(cx));
     // Re-check the work-area width: auto-adopt may report it after this
     // view's first size change (small window at app start).
     cx.timer.every(1000, () => { if (this.lastW != null) this.measure(this.lastW); });
@@ -255,15 +267,23 @@ export default class Usage extends View {
     });
   }
 
+  refreshOc(cx) {
+    return this.load(cx, OC, "ocBusy", (accounts, error) => {
+      if (accounts) { this.ocAccounts = accounts; this.ocUpdatedAt = Date.now(); }
+      this.ocError = error;
+    });
+  }
+
   refreshAll(cx) {
     this.refreshAgy(cx);
     this.refreshCf(cx);
     this.refreshFb(cx);
     this.refreshFp(cx);
+    this.refreshOc(cx);
   }
 
   get busy() {
-    return this.agyBusy || this.cfBusy || this.fbBusy || this.fpBusy;
+    return this.agyBusy || this.cfBusy || this.fbBusy || this.fpBusy || this.ocBusy;
   }
 
   // One 22px row per AGY window: tag, bar of what is left, percent left, reset.
@@ -393,6 +413,49 @@ export default class Usage extends View {
         .child(account.error || "Keine Daten (Freepi-API leer).")));
   }
 
+  // OpenCode: Go-Fenster wie AGY (Rest in Prozent) oder Free-Modelle heute.
+  ocWindowRow(t, w, now) {
+    const left = typeof w.leftPercent === "number" ? w.leftPercent : 0;
+    const band = t[bandOfLeft(left)];
+    return h_flex().h(22).gap(8).items_center()
+      .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted)
+        .child(OC_TAG[w.id] ?? `OC ${String(w.id ?? "").toUpperCase()}`))
+      .child(bar(t, band, left))
+      .child(div().w(56).flex_none().text_right().text_size(12).text_color(band).child(`${Math.round(left)}% left`))
+      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(resetIn(w.resetAt, now)));
+  }
+
+  ocFreeRow(t, w, now) {
+    if (typeof w.leftPercent === "number") return this.ocWindowRow(t, w, now);
+    const requests = num(w.requests ?? w.used);
+    const tokens = short(num(w.tokens));
+    const count = typeof w.limit === "number" && w.limit > 0 ? `${requests}/${w.limit}` : `${requests}`;
+    return h_flex().h(22).gap(8).items_center()
+      .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted).child("OC TAG"))
+      .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim)
+        .child(`Free: ${count} Anfragen · ${tokens} Tok`))
+      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(resetIn(w.resetAt, now)));
+  }
+
+  ocAccount(t, account, index, now) {
+    const wins = account.windows ?? [];
+    const limited = wins.some((w) => w.limited);
+    return v_flex().id(`oc-${index}`).px(14).pt(6).pb(10)
+      .when(index > 0, (el) => el.border_t(1).border_color(t.border))
+      .child(h_flex().h(34).gap(9).items_center()
+        .child(svg("icons/opencode.svg").size(16).flex_none().text_color(t.muted))
+        .child(div().font_semibold().child(account.name ?? "OpenCode"))
+        .when(Boolean(account.plan), (el) => el.child(div().px(5).py(1).rounded(4).border_1().border_color(t.border)
+          .text_size(10).text_color(t.muted).child(account.plan)))
+        .when(limited, (el) => el.child(div().text_size(11.5).text_color(t.ansi1).child("⚠ limit")))
+        .child(div().flex_1())
+        .child(div().text_size(11).text_color(t.dim).max_w(180).truncate().child(account.email ?? "")))
+      .children(wins.filter((w) => w.id !== "free").map((w) => this.ocWindowRow(t, w, now)))
+      .children(wins.filter((w) => w.id === "free").map((w) => this.ocFreeRow(t, w, now)))
+      .when(wins.length === 0, (el) => el.child(div().py(3).text_size(12).text_color(t.dim)
+        .child(account.error || "Keine Daten (OpenCode leer).")));
+  }
+
   emptyState(t, title, hint) {
     return v_flex().items_center().justify_center().gap(6).px(24).py(18)
       .child(div().font_semibold().text_size(14).child(title))
@@ -404,7 +467,8 @@ export default class Usage extends View {
     const cfCount = this.cfAccounts.length;
     const fbCount = this.fbAccounts.length;
     const fpCount = this.fpAccounts.length;
-    const allEmpty = agyCount === 0 && cfCount === 0 && fbCount === 0 && fpCount === 0;
+    const ocCount = this.ocAccounts.length;
+    const allEmpty = agyCount === 0 && cfCount === 0 && fbCount === 0 && fpCount === 0 && ocCount === 0;
     return v_flex().id("usage-list").flex_1().min_h(0).overflow_y_scrollbar()
       .when(Boolean(this.agyError), (el) => el.child(div().px(14).py(6).text_size(11.5).text_color(t.ansi1).border_b(1).border_color(t.border)
         .child(`AGY: ${this.agyError}`)))
@@ -437,7 +501,14 @@ export default class Usage extends View {
         this.fpError ? "Keine Freepi-Daten" : "Noch keine Freepi-Daten",
         "Die Freepi-Werte kommen aus der /me-API (zima-orca) und brauchen einen Moment.")))
       .when(!allEmpty && fpCount > 0, (el) => el.child(div().border_t(1).border_color(t.border)))
-      .children(this.fpAccounts.map((a, i) => this.fpAccount(t, a, i, now)));
+      .children(this.fpAccounts.map((a, i) => this.fpAccount(t, a, i, now)))
+      .when(Boolean(this.ocError), (el) => el.child(div().px(14).py(6).text_size(11.5).text_color(t.ansi1).border_t(1).border_color(t.border)
+        .child(`OpenCode: ${this.ocError}`)))
+      .when(ocCount === 0, (el) => el.child(this.emptyState(t,
+        this.ocError ? "Keine OpenCode-Daten" : "Noch keine OpenCode-Daten",
+        "Die OpenCode-Werte kommen aus opencode.db bzw. der Go-API auf zima-orca und brauchen einen Moment.")))
+      .when(!allEmpty && ocCount > 0, (el) => el.child(div().border_t(1).border_color(t.border)))
+      .children(this.ocAccounts.map((a, i) => this.ocAccount(t, a, i, now)));
   }
 
   footer(t) {
@@ -446,6 +517,7 @@ export default class Usage extends View {
     if (this.cfUpdatedAt) stamps.push(`CF ${clock(this.cfUpdatedAt)}`);
     if (this.fbUpdatedAt) stamps.push(`FB ${clock(this.fbUpdatedAt)}`);
     if (this.fpUpdatedAt) stamps.push(`FP ${clock(this.fpUpdatedAt)}`);
+    if (this.ocUpdatedAt) stamps.push(`OC ${clock(this.ocUpdatedAt)}`);
     return h_flex().h(40).flex_none().px(14).gap(8).items_center().border_t(1).border_color(t.border)
       .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim)
         .child(stamps.length ? `Updated ${stamps.join(" · ")}` : "—"))
@@ -552,6 +624,23 @@ export default class Usage extends View {
       if (rows.length) {
         groups.push({
           icon: svg("icons/pi.svg").size(14).flex_none().text_color(t.muted),
+          rows,
+        });
+      }
+    }
+    for (const a of this.ocAccounts) {
+      const rows = [];
+      for (const w of a.windows ?? []) {
+        const tag = OC_RAIL_TAG[w.id] ?? "OC";
+        if (w.id === "free" && typeof w.leftPercent !== "number") {
+          rows.push(this.railEntry(t, tag, `${num(w.requests ?? w.used)}`, t.muted));
+        } else if (typeof w.leftPercent === "number") {
+          rows.push(this.railEntry(t, tag, `${Math.round(w.leftPercent)}%`, t[bandOfLeft(w.leftPercent)]));
+        }
+      }
+      if (rows.length) {
+        groups.push({
+          icon: svg("icons/opencode.svg").size(14).flex_none().text_color(t.muted),
           rows,
         });
       }

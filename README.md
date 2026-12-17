@@ -28,7 +28,7 @@ versioniert.
 
 | Mod | Zweck |
 | --- | --- |
-| `sidebar-zima` | Drei Layout-Teile in einem Mod: `part: "chrome"` = Sidebar-Kopf mit Logo, Suche, Sidebar-Schalter und AGY-Quota-Guard; `part: "spaces"` = Workspace-Liste mit Agenten; `part: "usage"` = Usage-Panel (AGY, Cloudflare, Freebuff, Freepi). |
+| `sidebar-zima` | Drei Layout-Teile in einem Mod: `part: "chrome"` = Sidebar-Kopf mit Logo, Suche, Sidebar-Schalter und AGY-Quota-Guard; `part: "spaces"` = Workspace-Liste mit Agenten; `part: "usage"` = Usage-Panel (AGY, Cloudflare, Freebuff, Freepi, OpenCode). |
 | `status-zima` | Status-Brücken für CodeBuddy (`codebuddy/`) und Freebuff (`freebuff/`) per OSC 7501. Die Hooks und Watcher liegen in Unterordnern. |
 | `zima-menu` | Ein Mod für vier Dialoge: Kontextmenü (`view: "menu"`, Standard), Projekt-Picker (`view: "picker"`), Worktree-Dialog (`view: "worktree"`) und Handoff-Dialog (`view: "handoff"`). Dazu `view: "controller"` als 0-px-Layout-Block für Tastenkürzel. |
 | `tabs-zima` | Schmale Brücke für `tabs-zima.split` (`cmd-t`) und `tabs-zima.open-usage` (`cmd-shift-u`); die Tab-Leiste selbst ist im Layout ausgeblendet. |
@@ -117,7 +117,7 @@ neuen Watcher-Pfad.
   `zima-menu`).
 - **Usage-Skripte:** `sidebar-zima` erwartet die Skripte aus
   `herdr-zima/scripts/` unter `/config/.local/bin/`
-  (`agy-usage`, `cf-usage`, `freebuff-usage`, `freepi-usage`). Die
+  (`agy-usage`, `cf-usage`, `freebuff-usage`, `freepi-usage`, `opencode-usage`). Die
   Cloudflare-Zugangsdaten liegen außerhalb des Repos in
   `/config/.cloudflare-usage.json`.
 - **CodeBuddy-Status:** `node mods/status-zima/codebuddy/status.mjs install` trägt

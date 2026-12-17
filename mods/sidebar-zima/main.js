@@ -2,7 +2,7 @@
 // Die Layout-Blöcke wählen den Teil über content.props.part:
 //   "chrome"  Sidebar-Kopf mit Logo, Suche und Sidebar-Schalter (inkl. AGY-Guard)
 //   "spaces"  Workspace-Liste mit Agenten
-//   "usage"   Usage-Panel (AGY, Cloudflare, Freebuff, Freepi)
+//   "usage"   Usage-Panel (AGY, Cloudflare, Freebuff, Freepi, OpenCode)
 
 import { View } from "gpui-kit";
 import { props } from "herdr";
