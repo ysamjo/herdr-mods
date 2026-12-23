@@ -105,6 +105,15 @@ function resetIn(iso, now) {
   return `in ${Math.round(hours / 24)}d`;
 }
 
+// Absolute reset time for tooltips: "Reset 23.12. 14:05" (local time).
+function resetTip(iso, label = "Reset") {
+  const t = iso ? Date.parse(iso) : NaN;
+  if (!Number.isFinite(t)) return `${label}: Zeitpunkt unbekannt`;
+  const d = new Date(t);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${label}: ${p(d.getDate())}.${p(d.getMonth() + 1)}. ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 // --- Cloudflare ------------------------------------------------------------
 
 // Next 00:00 UTC (daily caps) resp. first of the next month (R2), as ISO.
@@ -293,7 +302,8 @@ export default class Usage extends View {
       .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted).child(tag))
       .child(bar(t, band, left))
       .child(div().w(56).flex_none().text_right().text_size(12).text_color(band).child(`${Math.round(left)}% left`))
-      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(resetIn(w.resetAt, now)));
+      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim)
+        .tooltip(resetTip(w.resetAt)).child(resetIn(w.resetAt, now)));
   }
 
   agyAccount(t, account, index, now) {
@@ -338,6 +348,7 @@ export default class Usage extends View {
         .when(worst >= 90, (el) => el.child(div().text_size(11.5).text_color(t.ansi1).child("⚠ fast leer")))
         .child(div().flex_1())
         .child(div().text_size(11).text_color(t.dim).max_w(240).truncate()
+          .tooltip(resetTip(utcDayReset(now)))
           .child(`Free plan · Reset ${reset} (UTC)`)))
       .children(rows.map((m) => this.cfRow(t, m)))
       .when(rows.length === 0, (el) => el.child(div().py(3).text_size(12).text_color(t.dim)
@@ -346,17 +357,19 @@ export default class Usage extends View {
         .filter((k) => num(account.month?.[k]) > 0)
         .map((k) => h_flex().h(22).gap(8).items_center().text_size(11.5).text_color(t.dim)
           .child(div().w(30).flex_none())
-          .child(div().flex_1().truncate()
+          .child(div().flex_1().truncate().tooltip(resetTip(utcMonthReset(now)))
             .child(`${MONTHLY_LABEL[k]} (Monat): ${short(num(account.month[k]))} · Reset ${resetIn(utcMonthReset(now), now)}`))));
   }
 
   // Freebuff: nur der Tagespool in Stunden als X/Y.
-  fbRow(t, left, valueText, detail) {
+  fbRow(t, left, valueText, detail, detailTip) {
     const band = t[bandOfLeft(left)];
+    const tip = detailTip ?? null;
     return h_flex().h(22).gap(8).items_center()
       .child(bar(t, band, left))
       .child(div().w(86).flex_none().text_right().text_size(12).text_color(band).child(valueText))
-      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(detail));
+      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim)
+        .when(Boolean(tip), (el) => el.tooltip(tip)).child(detail));
   }
 
   fbAccount(t, account, index, now) {
@@ -373,7 +386,7 @@ export default class Usage extends View {
         .child(div().flex_1())
         .child(div().text_size(11).text_color(t.dim).max_w(180).truncate().child(account.email ?? "")))
       .when(dayLimit > 0, (el) => el.child(this.fbRow(t, dayPct,
-        `${fbClock(dayLeft)}/${fbClock(dayLimit)}`, resetIn(day.resetAt, now))))
+        `${fbClock(dayLeft)}/${fbClock(dayLimit)}`, resetIn(day.resetAt, now), resetTip(day.resetAt))))
       .when(dayLimit <= 0, (el) => el.child(div().py(3).text_size(12).text_color(t.dim)
         .child(account.error || "Keine Daten (Freebuff-API leer).")));
   }
@@ -398,7 +411,7 @@ export default class Usage extends View {
         .child(div().text_size(11).text_color(t.dim).max_w(180).truncate().child(account.handle ?? "")))
       .when(hasData, (el) => el
         .child(this.fbRow(t, "Pi", dayPct,
-          `${Math.round(dayLeft)}/${Math.round(dayLimit)}`, resetIn(day.resetAt, now)))
+          `${Math.round(dayLeft)}/${Math.round(dayLimit)}`, resetIn(day.resetAt, now), resetTip(day.resetAt)))
         .when(bonus > 0, (row) => row.child(h_flex().h(22).gap(8).items_center()
           .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted).child("FP BON"))
           .child(div().flex_1().text_size(11.5).text_color(t.dim).child("Bonus-Wallet"))
@@ -420,7 +433,8 @@ export default class Usage extends View {
         .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted).child("OC TAG"))
         .child(bar(t, band, left))
         .child(div().w(56).flex_none().text_right().text_size(12).text_color(band).child(`${Math.round(left)}% left`))
-        .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(resetIn(w.resetAt, now)));
+        .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim)
+        .tooltip(resetTip(w.resetAt)).child(resetIn(w.resetAt, now)));
     }
     const requests = num(w.requests);
     const tokens = short(num(w.tokens));
@@ -428,7 +442,8 @@ export default class Usage extends View {
       .child(div().w(46).flex_none().font_family(monoFont()).text_size(11.5).text_color(t.muted).child("OC TAG"))
       .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim)
         .child(`Free: ${requests} Anfragen · ${tokens} Tok`))
-      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim).child(resetIn(w.resetAt, now)));
+      .child(div().w(54).flex_none().text_right().text_size(11.5).text_color(t.dim)
+        .tooltip(resetTip(w.resetAt)).child(resetIn(w.resetAt, now)));
   }
 
   ocAccount(t, account, index, now) {
@@ -547,8 +562,9 @@ export default class Usage extends View {
   }
 
   // One folded-rail entry: tiny dim label over the percent, in band colour.
-  railEntry(t, label, text, band) {
+  railEntry(t, label, text, band, tip = null) {
     return v_flex().items_center().gap(0).flex_none()
+      .when(Boolean(tip), (el) => el.tooltip(tip))
       .child(div().font_family(monoFont()).text_size(9).text_color(t.dim).child(label))
       .child(div().text_size(11.5).font_semibold().text_color(band).child(text));
   }
@@ -569,7 +585,7 @@ export default class Usage extends View {
         rows: wins.map((w) => {
           const left = typeof w.leftPercent === "number" ? w.leftPercent : 0;
           return this.railEntry(t, TAG[w.family]?.[w.window] ?? `${w.family} ${w.window}`,
-            `${Math.round(left)}%`, t[bandOfLeft(left)]);
+            `${Math.round(left)}%`, t[bandOfLeft(left)], resetTip(w.resetAt));
         }),
       });
     }
@@ -595,7 +611,7 @@ export default class Usage extends View {
         const day = a.daily ?? {};
         if (!(num(day.limit) > 0)) continue;
         const left = leftPct(num(day.remaining), num(day.limit));
-        rows.push(this.railEntry(t, a.name ?? "FB", `${Math.round(left)}%`, t[bandOfLeft(left)]));
+        rows.push(this.railEntry(t, a.name ?? "FB", `${Math.round(left)}%`, t[bandOfLeft(left)], resetTip(day.resetAt)));
       }
       if (rows.length) {
         groups.push({
@@ -609,7 +625,7 @@ export default class Usage extends View {
       const rows = [];
       if (num(day.limit) > 0) {
         const left = leftPct(num(day.remaining), num(day.limit));
-        rows.push(this.railEntry(t, "Pi", `${Math.round(left)}%`, t[bandOfLeft(left)]));
+        rows.push(this.railEntry(t, "Pi", `${Math.round(left)}%`, t[bandOfLeft(left)], resetTip(day.resetAt)));
       }
       if (rows.length) {
         groups.push({
@@ -622,9 +638,9 @@ export default class Usage extends View {
       const rows = [];
       for (const w of a.windows ?? []) {
         if (typeof w.leftPercent === "number") {
-          rows.push(this.railEntry(t, "TAG", `${Math.round(w.leftPercent)}%`, t[bandOfLeft(w.leftPercent)]));
+          rows.push(this.railEntry(t, "TAG", `${Math.round(w.leftPercent)}%`, t[bandOfLeft(w.leftPercent)], resetTip(w.resetAt)));
         } else {
-          rows.push(this.railEntry(t, "TAG", `${num(w.requests)}`, t.muted));
+          rows.push(this.railEntry(t, "TAG", `${num(w.requests)}`, t.muted, resetTip(w.resetAt)));
         }
       }
       if (rows.length) {
