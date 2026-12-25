@@ -16,17 +16,16 @@
  */
 
 import { watch } from "node:fs";
+import { userInfo } from "node:os";
 import { basename } from "node:path";
 
 import {
   DEFAULT_ROOT,
   createClassifier,
   createLogReader,
-  fallbackTitle,
   findChatByPid,
   newestChat,
   pidTree,
-  readChatTitle,
 } from "./freebuff-log.mjs";
 import { PLUGIN_ID, createReporter } from "./herdr-report.mjs";
 
@@ -54,6 +53,28 @@ const pid = Number(env.HERDR_FREEBUFF_PID) || process.ppid;
 const project = basename(process.cwd());
 const startedAt = Date.now();
 
+/**
+ * Konto-Nummer für den Titelleisten-Text. Freebuff 2 läuft über `freebuff-2`
+ * mit eigenem HOME (Standard `~/.freebuff-account2`), das sich vom
+ * Login-HOME unterscheidet. FREEBUFF_HERDR_ACCOUNT=1|2 überschreibt das.
+ */
+function accountNumber() {
+  const explicit = String(env.FREEBUFF_HERDR_ACCOUNT ?? env.FREEBUFF_ACCOUNT ?? "").trim();
+  if (explicit === "1" || explicit === "2") return explicit;
+  const home = String(env.HOME || "").replace(/\/+$/u, "");
+  if (!home) return "1";
+  try {
+    if (home !== userInfo().homedir.replace(/\/+$/u, "")) return "2";
+  } catch {
+    // Kein passwd-Eintrag: dann entscheidet der Pfadname.
+  }
+  return /freebuff[-_.]?account2/iu.test(home) ? "2" : "1";
+}
+
+// Herdr setzt den Programmnamen davor ("Freebuff: 1"). Die Nummer zeigt das
+// Konto; der Chat-Prompt steht nicht mehr im Titel.
+const title = accountNumber();
+
 // How long to wait for the pid match before falling back to the newest chat.
 // The pid tree normally matches in the first tick, so this is only a safety
 // net for an unusual install.
@@ -63,7 +84,6 @@ let chat = null;
 let reader = null;
 let classifier = null;
 let logWatcher = null;
-let titleSettled = false;
 let matchedByPid = false;
 let lastAliveCheck = 0;
 let lastPidSearch = 0;
@@ -102,7 +122,7 @@ function currentPids() {
 
 // Make the terminal an agent right away: the Agents panel should not wait for
 // Freebuff to create a chat folder and write its first log line.
-reporter.setTitle(project);
+reporter.setTitle(title);
 reporter.report("idle");
 
 function adopt(next, byPid) {
@@ -110,15 +130,6 @@ function adopt(next, byPid) {
   matchedByPid = byPid;
   reader = createLogReader(chat.logPath);
   classifier = createClassifier();
-  titleSettled = false;
-
-  const title = readChatTitle(chat);
-  if (title) {
-    reporter.setTitle(title);
-    titleSettled = true;
-  } else {
-    reporter.setTitle(fallbackTitle(chat));
-  }
 
   for (const line of reader.read()) classifier.ingest(line);
 
@@ -145,17 +156,6 @@ function report() {
   if (!classifier) return;
   const next = classifier.state();
   reporter.report(next.state, next.kind, next.msg);
-}
-
-function refreshTitle() {
-  if (!chat || titleSettled) return;
-  const title = readChatTitle(chat);
-  if (!title) return;
-  titleSettled = true;
-  if (reporter.setTitle(title)) {
-    debug(`title ${title}`);
-    report();
-  }
 }
 
 function findChat() {
@@ -190,7 +190,6 @@ function tick() {
     const lines = reader.read();
     for (const line of lines) classifier.ingest(line);
     if (lines.length) report();
-    refreshTitle();
 
     // A freebuff process can continue in a new chat folder (context reset,
     // summarized conversation). The pid stays the same, so keep checking for a
