@@ -12,7 +12,7 @@ Layout, Tastenbelegung, Einstellungen und die Usage-Helferskripte liegen weiterh
 ```text
 mods/
   sidebar-zima/       Sidebar-Kopf, Spaces und Usage-Panel (Teile über props.part)
-  status-zima/        Status-Brücken CodeBuddy + Freebuff
+  status-zima/        Status-Brücken CodeBuddy + Freebuff + Cline
   zima-menu/          Kontextmenü, Projekt-Picker, Worktree- und Handoff-Dialog
   tabs-zima/          Befehle split und open-usage für das Layout
   auto-adopt/         Holt fremde Terminals ins Fenster
@@ -29,7 +29,7 @@ versioniert.
 | Mod | Zweck |
 | --- | --- |
 | `sidebar-zima` | Drei Layout-Teile in einem Mod: `part: "chrome"` = Sidebar-Kopf mit Logo, Suche, Sidebar-Schalter und AGY-Quota-Guard; `part: "spaces"` = Workspace-Liste mit Agenten; `part: "usage"` = Usage-Panel (AGY, Cloudflare, Freebuff, Freepi, OpenCode). |
-| `status-zima` | Status-Brücken für CodeBuddy (`codebuddy/`) und Freebuff (`freebuff/`) per OSC 7501. Die Hooks und Watcher liegen in Unterordnern. |
+| `status-zima` | Status-Brücken für CodeBuddy (`codebuddy/`), Freebuff (`freebuff/`) und Cline (`cline/`) per OSC 7501. Die Hooks und Watcher liegen in Unterordnern. |
 | `zima-menu` | Ein Mod für vier Dialoge: Kontextmenü (`view: "menu"`, Standard), Projekt-Picker (`view: "picker"`), Worktree-Dialog (`view: "worktree"`) und Handoff-Dialog (`view: "handoff"`). Dazu `view: "controller"` als 0-px-Layout-Block für Tastenkürzel. |
 | `tabs-zima` | Schmale Brücke für `tabs-zima.split` (`cmd-t`) und `tabs-zima.open-usage` (`cmd-shift-u`); die Tab-Leiste selbst ist im Layout ausgeblendet. |
 | `auto-adopt` | Holt Terminals, die nicht Herdr gestartet hat, ins Fenster und legt sie passend zum Arbeitsordner in Spaces/Tabs ab. Meldet außerdem die Arbeitsbreite als shared `work.width` für die schmale Sidebar. |
@@ -97,6 +97,7 @@ laufenden `~/.config/herdr-app`):
 **Programme (`programs.json`):**
 
 - CodeBuddy-Icon: `mods/status-zima/codebuddy/codebuddy.svg`
+- Cline-Icon: `mods/status-zima/cline/cline.svg` (Programm-Eintrag `cline`, `run: ["cline", "--tui"]`)
 - Freebuff- und Perch-Icons bleiben unter `mods/zima-menu/icons/`.
 
 **Status-Brücken nach dem Umstellen neu einrichten:**
@@ -104,9 +105,10 @@ laufenden `~/.config/herdr-app`):
 ```bash
 node ~/.config/herdr-app/mods/status-zima/codebuddy/status.mjs install
 node ~/.config/herdr-app/mods/status-zima/freebuff/status.mjs install
+node ~/.config/herdr-app/mods/status-zima/cline/status.mjs install
 ```
 
-Danach Freebuff/CodeBuddy neu starten. Die Skripte aktualisieren auch die
+Danach Freebuff/CodeBuddy/Cline neu starten. Die Skripte aktualisieren auch die
 Programm-Einträge mit den neuen Icon-Pfaden und den Freebuff-Wrapper mit dem
 neuen Watcher-Pfad.
 
@@ -123,6 +125,14 @@ neuen Watcher-Pfad.
 - **CodeBuddy-Status:** `node mods/status-zima/codebuddy/status.mjs install` trägt
   die Hooks in `~/.codebuddy/settings.json` ein und registriert das Programm in
   `programs.json`. `doctor` und `uninstall` stehen ebenfalls bereit.
+- **Cline-Status:** `node mods/status-zima/cline/status.mjs install` legt je Event
+  ein Hook-Skript `<Event>.bash` in `~/.cline/hooks` ab (Cline führt alle Dateien
+  aus, deren Name ohne Endung ein Hook-Event ist; `TaskStart` und `TaskStart.sh`
+  von cline-orca-status/pairfob bleiben unberührt) und registriert das Programm
+  `cline` in `programs.json`. Events: `TaskStart`/`TaskResume`/`UserPromptSubmit`
+  → `working`, `TaskComplete` → `done`, `TaskError` → `done` + Fehler,
+  `TaskCancel` → `idle`, `SessionShutdown` → `clear`. `doctor` und `uninstall`
+  stehen ebenfalls bereit.
 - **Freebuff-Status:** `node mods/status-zima/freebuff/status.mjs install` schreibt
   den Wrapper `~/.local/bin/freebuff` und registriert das Programm in
   `programs.json`. Der Watcher folgt dem Freebuff-Prozess auch dann, wenn

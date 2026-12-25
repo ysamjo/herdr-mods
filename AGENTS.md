@@ -8,8 +8,9 @@ Ordner unter `mods/<name>/` mit `mod.json` und JavaScript-Dateien.
 - `sidebar-zima` — ein Mod für drei Layout-Teile (`props.part`: `chrome`, `spaces`,
   `usage`). Die Teile liegen in `chrome.js`, `spaces.js` und `usage.js`;
   `main.js` wählt den Teil über `cx.new(...)`.
-- `status-zima` — Status-Brücken für CodeBuddy (`codebuddy/`) und Freebuff
-  (`freebuff/`). `main.js` ist nur ein leerer Platzhalter für Herdr.
+- `status-zima` — Status-Brücken für CodeBuddy (`codebuddy/`), Freebuff
+  (`freebuff/`) und Cline (`cline/`). `main.js` ist nur ein leerer Platzhalter
+  für Herdr.
 - `zima-menu` — ein Mod für `menu.js`, `picker.js`, `worktree.js`, `handoff.js`
   und `controller.js`; `main.js` wählt die Ansicht über `props.view`.
 - `tabs-zima` — nur die Befehle `split` und `open-usage` über `nextCommand()`.

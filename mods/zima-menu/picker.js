@@ -40,10 +40,11 @@ export function getAvailableClis(machine) {
   const opencode = { key: "opencode", name: "OpenCode", cmd: "opencode", args: ["--auto"] };
   const pi = { key: "pi", name: "Pi", cmd: "free-pi-cli", args: [] };
   const codebuddy = { key: "codebuddy", name: "Codebuddy", cmd: "codebuddy", args: ["--dangerously-skip-permissions"] };
+  const cline = { key: "cline", name: "Cline", cmd: "cline", args: ["--tui"] };
   const perch = { key: "perch", name: "Perch", cmd: "perch", args: ["--permission", "take_the_wheel"] };
 
   if (isMac) {
-    return [agy, freebuff, opencode, pi, codebuddy, perch];
+    return [agy, freebuff, opencode, pi, codebuddy, cline, perch];
   }
   return [
     { key: "claude", name: "Claude Code", cmd: "claude", args: ["--dangerously-skip-permissions"] },
@@ -53,6 +54,7 @@ export function getAvailableClis(machine) {
     opencode,
     pi,
     codebuddy,
+    cline,
     perch,
   ];
 }
@@ -64,6 +66,7 @@ function cliIcon(key, t, size = 13) {
   if (key === "opencode") return svg("icons/opencode.svg").size(size).flex_none().text_color(t.muted);
   if (key === "pi") return svg("icons/pi.svg").size(size).flex_none().text_color(t.muted);
   if (key === "codebuddy") return svg("mods/zima-menu/icons/codebuddy.svg").size(size).flex_none().text_color(t.muted);
+  if (key === "cline") return svg("mods/zima-menu/icons/cline.svg").size(size).flex_none().text_color(t.muted);
   if (key === "freebuff" || key === "freebuff2") return svg("mods/zima-menu/icons/freebuff.svg").size(size).flex_none().text_color(t.muted);
   if (key === "perch") return svg("mods/zima-menu/icons/perch.svg").size(size).flex_none().text_color(t.muted);
   if (key === "shell") return svg("icons/shell.svg").size(size).flex_none().text_color(t.muted);
