@@ -44,7 +44,7 @@ mods/zima-menu/
   mod.json, main.js       entry: props.view menu | picker | worktree | handoff | controller
   views/                  menu.js, picker.js, worktree.js, handoff.js, controller.js
   lib/icons.js            cliIcon (shared by all views)
-  icons/                  own CLI glyphs (CodeBuddy, Cline, Freebuff, Perch)
+  icons/                  own CLI glyphs (CodeBuddy, Cline, Freebuff)
 mods/status-zima/
   mod.json, main.js       empty placeholder for Herdr
   lib/report.mjs          OSC 7501 reports (shared by CodeBuddy and Cline)
@@ -166,7 +166,7 @@ The new mod names need these changes in `herdr-zima` (or in the running
 - CodeBuddy icon: `mods/status-zima/codebuddy/codebuddy.svg`
 - Cline icon: `mods/status-zima/cline/cline.svg` (program entry `cline`,
   `run: ["cline", "--tui"]`)
-- Freebuff and Perch icons stay under `mods/zima-menu/icons/`.
+- Freebuff icon stays under `mods/zima-menu/icons/`.
 
 **Run the status bridge installers again after the switch:**
 

@@ -41,7 +41,6 @@ export function getAvailableClis(machine) {
     { key: "codebuddy", name: "Codebuddy", cmd: "codebuddy", args: ["--dangerously-skip-permissions"] },
     { key: "cline", name: "Cline", cmd: "cline", args: ["--tui"] },
     { key: "freebuff", name: "Freebuff", cmd: "freebuff", args: [] },
-    { key: "perch", name: "Perch", cmd: "perch", args: ["--permission", "take_the_wheel"] },
   );
   return list;
 }
@@ -67,10 +66,6 @@ export function buildCliArgv(cli, prompt) {
     case "pi":
     case "freebuff":
       // Delivered via hc send after terminal startup
-      break;
-    case "perch":
-      // Start a fresh Perch chat on handoff instead of continuing an unrelated folder chat; delivered via hc send
-      argv.push("--new");
       break;
     default:
       break;
@@ -186,7 +181,7 @@ export async function executeHandoff({ cliKey, targetPane, targetTerminal, direc
     run("pane.split", { direction: finalDirection, pane: splitTarget, argv });
   }
 
-  if (hasContext && (cli.key === "pi" || cli.key === "freebuff" || cli.key === "perch")) {
+  if (hasContext && (cli.key === "pi" || cli.key === "freebuff")) {
     const sq = (val) => String(val ?? "").replace(/'/g, "'\\''");
     const sendCmd = `(
       export PATH="$HOME/.local/bin:/config/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -262,16 +257,6 @@ def is_ready(addr, info, seen_for):
     fg_name = str((info.get("foreground") or {}).get("name") or "")
     if fg_name in ("bash", "sh", "zsh"):
         return False
-    if cli_key == "perch":
-        if "Perch" in str(info.get("title") or ""):
-            return True
-        rd = run_hc(["read", "--lines", "25", addr])
-        screen = rd.stdout if rd and rd.returncode == 0 else ""
-        return (
-            "connected to Perch" in screen
-            or "describe a task" in screen
-            or "perched in" in screen
-        )
     if info.get("status") == "idle":
         return True
     return seen_for >= 4.0

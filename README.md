@@ -44,7 +44,7 @@ mods/zima-menu/
   mod.json, main.js       Einstieg: props.view menu | picker | worktree | handoff | controller
   views/                  menu.js, picker.js, worktree.js, handoff.js, controller.js
   lib/icons.js            cliIcon (von allen Ansichten geteilt)
-  icons/                  eigene CLI-Glyphen (CodeBuddy, Cline, Freebuff, Perch)
+  icons/                  eigene CLI-Glyphen (CodeBuddy, Cline, Freebuff)
 mods/status-zima/
   mod.json, main.js       leerer Platzhalter für Herdr
   lib/report.mjs          OSC-7501-Berichte (von CodeBuddy und Cline geteilt)
@@ -140,7 +140,7 @@ laufenden `~/.config/herdr-app`):
 
 - CodeBuddy-Icon: `mods/status-zima/codebuddy/codebuddy.svg`
 - Cline-Icon: `mods/status-zima/cline/cline.svg` (Programm-Eintrag `cline`, `run: ["cline", "--tui"]`)
-- Freebuff- und Perch-Icons bleiben unter `mods/zima-menu/icons/`.
+- Freebuff-Icon bleibt unter `mods/zima-menu/icons/`.
 
 **Status-Brücken nach dem Umstellen neu einrichten:**
 

@@ -39,7 +39,6 @@ export function getAvailableClis(machine) {
     { key: "cline", name: "Cline", cmd: "cline", args: ["--tui"] },
     { key: "freebuff", name: "Freebuff", cmd: "freebuff", args: [] },
     { key: "freebuff2", name: "Freebuff 2", cmd: "freebuff-2", args: [] },
-    { key: "perch", name: "Perch", cmd: "perch", args: ["--permission", "take_the_wheel"] },
     { key: "shell", name: "Terminal", cmd: "", args: [] },
   );
   return list;

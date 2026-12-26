@@ -43,10 +43,9 @@ export function getAvailableClis(machine) {
   const pi = { key: "pi", name: "Pi", cmd: "free-pi-cli", args: [] };
   const codebuddy = { key: "codebuddy", name: "Codebuddy", cmd: "codebuddy", args: ["--dangerously-skip-permissions"] };
   const cline = { key: "cline", name: "Cline", cmd: "cline", args: ["--tui"] };
-  const perch = { key: "perch", name: "Perch", cmd: "perch", args: ["--permission", "take_the_wheel"] };
 
   if (isMac) {
-    return [agy, freebuff, opencode, pi, codebuddy, cline, perch];
+    return [agy, freebuff, opencode, pi, codebuddy, cline];
   }
   return [
     { key: "claude", name: "Claude Code", cmd: "claude", args: ["--dangerously-skip-permissions"] },
@@ -57,7 +56,6 @@ export function getAvailableClis(machine) {
     pi,
     codebuddy,
     cline,
-    perch,
   ];
 }
 
