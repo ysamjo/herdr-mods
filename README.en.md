@@ -68,9 +68,9 @@ Colour bands follow what is left: green while at least half remains, yellow
 below that, red when almost out. OpenCode is the exception and shows raw counts.
 
 **Narrow window:** below `work.width` 1200 the right column folds to a 48-px
-rail. The rail lists every value as a percent (grouped like the full panel) and
-shows the relative reset time under each value. The tooltip on a rail entry
-shows the exact reset time. Widen the window to get the full panel back.
+rail. The rail lists every value as a percent (grouped like the full panel). The
+tooltip on a rail entry shows the exact reset time. Widen the window to get the
+full panel back.
 
 ## Installation
 
