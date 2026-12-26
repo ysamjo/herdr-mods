@@ -7,6 +7,8 @@ nur die Teile, die das Zima-Layout gerade verwendet, sind noch enthalten.
 Layout, Tastenbelegung, Einstellungen und die Usage-Helferskripte liegen weiterhin in
 [`herdr-zima`](https://github.com/ysamjo/herdr-zima).
 
+Englische Fassung: [README.en.md](README.en.md)
+
 ## Struktur
 
 ```text
