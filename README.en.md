@@ -26,6 +26,45 @@ AGENTS.md             Notes for agents
 `gpui-kit.d.ts`, `jsconfig.json` and backup files (`*.bak-*`) are not
 versioned.
 
+## Mod layout
+
+Each mod has `mod.json` and `main.js` as its entry. In the merged mods, `main.js`
+only picks the part or view from `props` and passes it on to a file in a
+subfolder:
+
+```text
+mods/sidebar-zima/
+  mod.json, main.js       entry: props.part chrome | spaces | usage
+  parts/chrome.js         sidebar header, search, sidebar toggle, AGY quota guard
+  parts/spaces.js         workspace list with agents
+  parts/usage.js          usage panel (AGY, Cloudflare, Freebuff, Freepi, OpenCode)
+  lib/util.js             find, narrow (shared by chrome and spaces)
+  icons/                  cloudflare.svg, freebuff.svg
+mods/zima-menu/
+  mod.json, main.js       entry: props.view menu | picker | worktree | handoff | controller
+  views/                  menu.js, picker.js, worktree.js, handoff.js, controller.js
+  lib/icons.js            cliIcon (shared by all views)
+  icons/                  own CLI glyphs (CodeBuddy, Cline, Freebuff, Perch)
+mods/status-zima/
+  mod.json, main.js       empty placeholder for Herdr
+  lib/report.mjs          OSC 7501 reports (shared by CodeBuddy and Cline)
+  codebuddy/ cline/ freebuff/   hooks, watcher and status.mjs per CLI
+mods/tabs-zima/           mod.json, main.js
+mods/auto-adopt/          mod.json, main.js
+mods/hcfind/              mod.json, main.js
+```
+
+Rules:
+
+- `main.js` stays thin: entry only, selection through `props`.
+- Shared helpers of a mod live in `lib/`; parts and views live in their own files
+  (`parts/` or `views/`).
+- Images live in the `icons/` folder of the mod that shows them. Do not move the
+  paths that `programs.json` uses (`mods/zima-menu/icons/...`,
+  `mods/status-zima/cline/cline.svg`, `mods/status-zima/codebuddy/codebuddy.svg`).
+- Mods do not share code: helpers live in `lib/` of their own mod, not in another
+  mod.
+
 ## Mods
 
 | Mod | Purpose |

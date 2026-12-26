@@ -7,9 +7,9 @@
 import { View } from "gpui-kit";
 import { props } from "herdr";
 
-import Chrome from "./chrome.js";
-import Spaces from "./spaces.js";
-import Usage from "./usage.js";
+import Chrome from "./parts/chrome.js";
+import Spaces from "./parts/spaces.js";
+import Usage from "./parts/usage.js";
 
 const PARTS = { chrome: Chrome, spaces: Spaces, usage: Usage };
 

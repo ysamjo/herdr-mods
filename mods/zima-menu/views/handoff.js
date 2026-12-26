@@ -3,6 +3,8 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar } from "gpui-base";
+
+import { cliIcon } from "../lib/icons.js";
 import {
   run, props, closeOverlay, theme, spaces, panes, terminals,
   hc, exec, notify, setShared, shared,
@@ -319,19 +321,6 @@ HERDR_HANDOFF_PY_EOF
     ) >/dev/null 2>&1 &`;
     await exec("sh", ["-c", sendCmd], { cwd, on }).catch(() => null);
   }
-}
-
-// Native CLI glyphs, the same set Herdr uses in its own menus.
-function cliIcon(key, t) {
-  if (key === "claude") return svg("icons/claude.svg").size(14).flex_none().text_color(t.muted);
-  if (key === "agy") return svg("icons/antigravity.svg").size(14).flex_none().text_color(t.muted);
-  if (key === "opencode") return svg("icons/opencode.svg").size(14).flex_none().text_color(t.muted);
-  if (key === "pi") return svg("icons/pi.svg").size(14).flex_none().text_color(t.muted);
-  if (key === "codebuddy") return svg("mods/zima-menu/icons/codebuddy.svg").size(14).flex_none().text_color(t.muted);
-  if (key === "cline") return svg("mods/zima-menu/icons/cline.svg").size(14).flex_none().text_color(t.muted);
-  if (key === "freebuff") return svg("mods/zima-menu/icons/freebuff.svg").size(14).flex_none().text_color(t.muted);
-  if (key === "perch") return svg("mods/zima-menu/icons/perch.svg").size(14).flex_none().text_color(t.muted);
-  return svg("icons/agent.svg").size(14).flex_none().text_color(t.muted);
 }
 
 export default class Handoff extends View {

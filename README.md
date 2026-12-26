@@ -26,6 +26,46 @@ AGENTS.md             Hinweise für Agenten
 `gpui-kit.d.ts`, `jsconfig.json` und Sicherungsdateien (`*.bak-*`) werden nicht
 versioniert.
 
+## Aufbau je Mod
+
+Jeder Mod hat `mod.json` und `main.js` als Einstieg. Bei zusammengelegten Mods
+wählt `main.js` nur den Teil bzw. die Ansicht über `props` und reicht an eine
+Datei im Unterordner weiter:
+
+```text
+mods/sidebar-zima/
+  mod.json, main.js       Einstieg: props.part chrome | spaces | usage
+  parts/chrome.js         Sidebar-Kopf, Suche, Sidebar-Schalter, AGY-Quota-Guard
+  parts/spaces.js         Workspace-Liste mit Agenten
+  parts/usage.js          Usage-Panel (AGY, Cloudflare, Freebuff, Freepi, OpenCode)
+  lib/util.js             find, narrow (von chrome und spaces geteilt)
+  icons/                  cloudflare.svg, freebuff.svg
+mods/zima-menu/
+  mod.json, main.js       Einstieg: props.view menu | picker | worktree | handoff | controller
+  views/                  menu.js, picker.js, worktree.js, handoff.js, controller.js
+  lib/icons.js            cliIcon (von allen Ansichten geteilt)
+  icons/                  eigene CLI-Glyphen (CodeBuddy, Cline, Freebuff, Perch)
+mods/status-zima/
+  mod.json, main.js       leerer Platzhalter für Herdr
+  lib/report.mjs          OSC-7501-Berichte (von CodeBuddy und Cline geteilt)
+  codebuddy/ cline/ freebuff/   Hooks, Watcher und status.mjs je CLI
+mods/tabs-zima/           mod.json, main.js
+mods/auto-adopt/          mod.json, main.js
+mods/hcfind/              mod.json, main.js
+```
+
+Regeln:
+
+- `main.js` bleibt dünn: nur Einstieg und Auswahl über `props`.
+- Geteilte Helfer eines Mods liegen in `lib/`, Ansichten und Teile in eigenen
+  Dateien (`parts/` bzw. `views/`).
+- Bilder liegen im `icons/`-Ordner des Mods, das sie zeigt. Pfade, die in
+  `programs.json` stehen (`mods/zima-menu/icons/...`,
+  `mods/status-zima/cline/cline.svg`, `mods/status-zima/codebuddy/codebuddy.svg`),
+  nicht verschieben.
+- Mods teilen keinen Code: Helfer gehören in `lib/` ihres Mods, nicht in einen
+  anderen Mod.
+
 ## Mods
 
 | Mod | Zweck |

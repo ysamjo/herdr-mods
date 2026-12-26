@@ -1,5 +1,5 @@
 /**
- * OSC 7501 reporting for Herdr.
+ * OSC 7501 reporting for Herdr (shared by the CodeBuddy and Cline bridges).
  *
  * The protocol is one escape sequence per report:
  *
@@ -11,15 +11,14 @@
  * 2048 decoded bytes.
  *
  * Nothing here talks to Herdr: the report goes to the terminal, and Herdr reads
- * it from the pty. A Cline hook has no stdout tty of its own (its stdio is
- * piped to the CLI), so the report is written to the controlling terminal with
+ * it from the pty. A hook has no stdout tty of its own (its stdio is piped to
+ * the CLI), so the report is written to the controlling terminal with
  * `/dev/tty` and a few fallbacks.
  */
 
 import { constants, openSync, writeSync, closeSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
-export const APP = "cline";
 export const MAX_TITLE_BYTES = 192;
 export const MAX_MSG_BYTES = 2048;
 export const MAX_APP_BYTES = 32;
@@ -44,11 +43,11 @@ export function cleanText(value, maxBytes) {
 }
 
 /** The protocol allows a small set of characters in `app`. */
-export function cleanApp(value) {
-  const app = String(value ?? APP)
+export function cleanApp(value, fallback = "agent") {
+  const app = String(value ?? fallback)
     .replace(/[^A-Za-z0-9_.+-]/g, "-")
     .slice(0, MAX_APP_BYTES);
-  return app || APP;
+  return app || fallback;
 }
 
 export function encodeBase64(text) {
@@ -56,7 +55,7 @@ export function encodeBase64(text) {
 }
 
 /** Builds one OSC 7501 report. */
-export function osc({ state, kind, msg, title, app = APP }) {
+export function osc({ state, kind, msg, title, app }) {
   const fields = [`state=${state}`, `app=${cleanApp(app)}`];
   if (kind) fields.push(`kind=${kind}`);
   const safeTitle = cleanText(title, MAX_TITLE_BYTES);
@@ -91,11 +90,11 @@ function ancestorTtys() {
 
 /**
  * Opens the terminal the report goes to. `/dev/tty` is the controlling
- * terminal of the hook, which is the Cline pty. The rest are fallbacks for
- * setups where the hook lost its controlling terminal.
+ * terminal of the hook (the CLI's pty). The rest are fallbacks for setups
+ * where the hook lost its controlling terminal.
  */
-export function openTty(env = process.env, debug = () => {}) {
-  const override = env.CLINE_HERDR_STATUS_TTY;
+export function openTty(envVar, env = process.env, debug = () => {}) {
+  const override = env[envVar];
   const candidates = override ? [override] : ["/dev/tty"];
 
   if (!override) {
@@ -117,10 +116,10 @@ export function openTty(env = process.env, debug = () => {}) {
 }
 
 /** A synchronous writer: the report must not wait for the event loop. */
-export function makeWriter(env = process.env, debug = () => {}) {
+export function makeWriter(envVar, env = process.env, debug = () => {}) {
   let fd;
   return (text) => {
-    if (fd === undefined) fd = openTty(env, debug);
+    if (fd === undefined) fd = openTty(envVar, env, debug);
     if (fd === null) return false;
     try {
       writeSync(fd, text);
@@ -135,5 +134,17 @@ export function makeWriter(env = process.env, debug = () => {}) {
       fd = undefined;
       return false;
     }
+  };
+}
+
+/**
+ * Binds the shared code to one CLI: its app name and its TTY override env var.
+ * Returns { APP, osc, makeWriter } for the hook.
+ */
+export function createReporter(app, envVar) {
+  return {
+    APP: app,
+    osc: (fields) => osc({ ...fields, app }),
+    makeWriter: (env = process.env, debug = () => {}) => makeWriter(envVar, env, debug),
   };
 }

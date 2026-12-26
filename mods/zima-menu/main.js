@@ -9,11 +9,11 @@
 import { View } from "gpui-kit";
 import { props } from "herdr";
 
-import Menu from "./menu.js";
-import Picker from "./picker.js";
-import Worktree from "./worktree.js";
-import Handoff from "./handoff.js";
-import Controller from "./controller.js";
+import Menu from "./views/menu.js";
+import Picker from "./views/picker.js";
+import Worktree from "./views/worktree.js";
+import Handoff from "./views/handoff.js";
+import Controller from "./views/controller.js";
 
 const VIEWS = {
   menu: Menu,

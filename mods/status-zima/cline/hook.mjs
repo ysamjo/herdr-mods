@@ -28,7 +28,9 @@ import { realpathSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { APP, cleanText, makeWriter, osc } from "./report.mjs";
+import { cleanText, createReporter } from "../lib/report.mjs";
+
+const { APP, osc, makeWriter } = createReporter("cline", "CLINE_HERDR_STATUS_TTY");
 
 const DEBUG = process.env.CLINE_HERDR_DEBUG === "1";
 const OFF_VALUES = new Set(["0", "false", "off", "no", "disabled"]);

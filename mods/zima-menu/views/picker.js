@@ -1,5 +1,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar } from "gpui-base";
+
+import { cliIcon } from "../lib/icons.js";
 import { run, props, closeOverlay, theme, spaces, exec, pickFolder, notify, setShared, shared, terminals } from "herdr";
 
 const PXPIPE_PATH_PREFIX = "$HOME/.local/bin:$HOME/.opencode/bin:/opt/homebrew/bin:/usr/local/bin:/config/.npm-global/bin:/config/.local/bin";
@@ -57,20 +59,6 @@ export function getAvailableClis(machine) {
     cline,
     perch,
   ];
-}
-
-// Native CLI glyphs, the same set Herdr uses in its own menus.
-function cliIcon(key, t, size = 13) {
-  if (key === "claude") return svg("icons/claude.svg").size(size).flex_none().text_color(t.muted);
-  if (key === "agy") return svg("icons/antigravity.svg").size(size).flex_none().text_color(t.muted);
-  if (key === "opencode") return svg("icons/opencode.svg").size(size).flex_none().text_color(t.muted);
-  if (key === "pi") return svg("icons/pi.svg").size(size).flex_none().text_color(t.muted);
-  if (key === "codebuddy") return svg("mods/zima-menu/icons/codebuddy.svg").size(size).flex_none().text_color(t.muted);
-  if (key === "cline") return svg("mods/zima-menu/icons/cline.svg").size(size).flex_none().text_color(t.muted);
-  if (key === "freebuff" || key === "freebuff2") return svg("mods/zima-menu/icons/freebuff.svg").size(size).flex_none().text_color(t.muted);
-  if (key === "perch") return svg("mods/zima-menu/icons/perch.svg").size(size).flex_none().text_color(t.muted);
-  if (key === "shell") return svg("icons/shell.svg").size(size).flex_none().text_color(t.muted);
-  return svg("icons/agent.svg").size(size).flex_none().text_color(t.muted);
 }
 
 export default class ProjectPicker extends View {

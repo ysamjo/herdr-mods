@@ -35,15 +35,6 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { theme, exec, checking, settings, run, layout, shared, setShared } from "herdr";
 
-function find(node, id) {
-  if (node?.id === id) return node;
-  for (const child of node?.children ?? []) {
-    const found = find(child, id);
-    if (found) return found;
-  }
-  return null;
-}
-
 // Below this width the window squeezes the panel column: fold it to a rail
 // that just lists every percent value (no hover-expand). The work-area
 // width (reported by auto-adopt as shared "work.width") decides whether
@@ -343,7 +334,7 @@ export default class Usage extends View {
     return v_flex().id(`cf-${account.accountId}`).px(14).pt(6).pb(10)
       .when(index > 0, (el) => el.border_t(1).border_color(t.border))
       .child(h_flex().h(34).gap(9).items_center()
-        .child(svg("mods/sidebar-zima/cloudflare.svg").size(16).flex_none().text_color(t.foreground))
+        .child(svg("mods/sidebar-zima/icons/cloudflare.svg").size(16).flex_none().text_color(t.foreground))
         .child(div().font_semibold().child(account.name))
         .when(worst >= 90, (el) => el.child(div().text_size(11.5).text_color(t.ansi1).child("⚠ fast leer")))
         .child(div().flex_1())
@@ -497,7 +488,7 @@ export default class Usage extends View {
       .when(!allEmpty && fbCount > 0, (el) => el.child(v_flex()
         .border_t(1).border_color(t.border)
         .child(h_flex().h(26).px(14).gap(8).items_center()
-          .child(svg("mods/zima-menu/icons/freebuff.svg").size(14).flex_none().text_color(t.muted))
+          .child(svg("mods/sidebar-zima/icons/freebuff.svg").size(14).flex_none().text_color(t.muted))
           .child(div().text_size(11.5).text_color(t.muted).child("Freebuff")))))
       .children(this.fbAccounts.map((a, i) => this.fbAccount(t, a, i, now)))
       .when(Boolean(this.fpError), (el) => el.child(div().px(14).py(6).text_size(11.5).text_color(t.ansi1).border_t(1).border_color(t.border)
@@ -600,7 +591,7 @@ export default class Usage extends View {
         }
       }
       groups.push({
-        icon: svg("mods/sidebar-zima/cloudflare.svg").size(13).flex_none().text_color(t.muted),
+        icon: svg("mods/sidebar-zima/icons/cloudflare.svg").size(13).flex_none().text_color(t.muted),
         rows,
       });
     }
@@ -615,7 +606,7 @@ export default class Usage extends View {
       }
       if (rows.length) {
         groups.push({
-          icon: svg("mods/zima-menu/icons/freebuff.svg").size(14).flex_none().text_color(t.muted),
+          icon: svg("mods/sidebar-zima/icons/freebuff.svg").size(14).flex_none().text_color(t.muted),
           rows,
         });
       }

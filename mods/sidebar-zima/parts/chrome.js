@@ -5,17 +5,7 @@ import { View, div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
 import { theme, run, window, shared, setShared, layout, spaces, terminals, panes, exec, hc, notify, checking } from "herdr";
 
-function find(node, id) {
-  if (node?.id === id) return node;
-  for (const child of node?.children ?? []) {
-    const found = find(child, id);
-    if (found) return found;
-  }
-  return null;
-}
-
-// The sidebar's rail goes by its width, not a flag: dragging its edge narrows it too.
-const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
+import { find, narrow } from "../lib/util.js";
 
 // To the rail, or back to the width it had. On macOS the traffic lights sit over the tab bar while collapsed.
 function toggleSidebar() {

@@ -6,13 +6,16 @@ Ordner unter `mods/<name>/` mit `mod.json` und JavaScript-Dateien.
 ## Aufbau
 
 - `sidebar-zima` — ein Mod für drei Layout-Teile (`props.part`: `chrome`, `spaces`,
-  `usage`). Die Teile liegen in `chrome.js`, `spaces.js` und `usage.js`;
-  `main.js` wählt den Teil über `cx.new(...)`.
+  `usage`). Die Teile liegen in `parts/chrome.js`, `parts/spaces.js` und
+  `parts/usage.js`; `main.js` wählt den Teil über `props`. Geteilte Helfer:
+  `lib/util.js` (`find`, `narrow`); Bilder: `icons/`.
 - `status-zima` — Status-Brücken für CodeBuddy (`codebuddy/`), Freebuff
   (`freebuff/`) und Cline (`cline/`). `main.js` ist nur ein leerer Platzhalter
-  für Herdr.
-- `zima-menu` — ein Mod für `menu.js`, `picker.js`, `worktree.js`, `handoff.js`
-  und `controller.js`; `main.js` wählt die Ansicht über `props.view`.
+  für Herdr. CodeBuddy und Cline teilen `lib/report.mjs` (OSC 7501) und binden es
+  mit `createReporter(app, envVar)` an ihren Namen.
+- `zima-menu` — ein Mod für die Ansichten unter `views/` (`menu.js`, `picker.js`,
+  `worktree.js`, `handoff.js`, `controller.js`); `main.js` wählt die Ansicht über
+  `props.view`. Geteilter Helfer: `lib/icons.js` (`cliIcon`).
 - `tabs-zima` — nur die Befehle `split` und `open-usage` über `nextCommand()`.
 - `auto-adopt` — adoptiert fremde Terminals und meldet `work.width`.
 - `hcfind` — Suche über alle Terminals.
